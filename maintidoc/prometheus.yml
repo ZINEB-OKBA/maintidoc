@@ -1,0 +1,6 @@
+global:
+  scrape_interval: 10s
+scrape_configs:
+  - job_name: maintidoc
+    static_configs:
+      - targets: ["maintidoc:9100", "telegram:9101"]

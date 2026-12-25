@@ -1,0 +1,43 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	analyze(analyze)
+	clarify(clarify)
+	retrieve(retrieve)
+	consult_history(consult_history)
+	generate(generate)
+	verify(verify)
+	draft_ticket(draft_ticket)
+	create_ticket(create_ticket)
+	human_approval(human_approval)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> analyze;
+	analyze -.-> __end__;
+	analyze -.-> clarify;
+	analyze -.-> retrieve;
+	consult_history --> generate;
+	draft_ticket --> human_approval;
+	generate -.-> __end__;
+	generate -.-> clarify;
+	generate -.-> verify;
+	human_approval -.-> __end__;
+	human_approval -.-> create_ticket;
+	retrieve -.-> __end__;
+	retrieve -.-> clarify;
+	retrieve -.-> consult_history;
+	retrieve -.-> generate;
+	verify -.-> __end__;
+	verify -.-> draft_ticket;
+	verify -.-> generate;
+	clarify --> __end__;
+	create_ticket --> __end__;
+	generate -.-> generate;
+	human_approval -.-> human_approval;
+	retrieve -.-> retrieve;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc

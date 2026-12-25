@@ -1,0 +1,51 @@
+# Lancer :  docker compose up --build        puis ouvrir http://localhost:8501
+# Clé Groq : copier .env.example en .env et la renseigner (le fichier .env n'est JAMAIS versionné ni mis dans l'image).
+services:
+  maintidoc:
+    build: .
+    image: maintidoc:latest
+    ports:
+      - "127.0.0.1:8501:8501"          # accessible seulement depuis cette machine (pas depuis le réseau)
+    env_file:
+      - path: .env
+        required: false                # sans .env : mode extractif (aucune clé nécessaire)
+    environment:
+      MAINTIDOC_AUTH: "on"
+      MAINTIDOC_METRICS_ADDR: "0.0.0.0"   # réseau interne Docker seulement (port non publié)
+    volumes:
+      - ./data:/app/data               # index Qdrant, tickets fictifs, journal d'audit : survivent aux redémarrages
+      - models:/models                 # modèles Hugging Face téléchargés une seule fois
+    restart: unless-stopped
+    mem_limit: 6g
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+  telegram:
+    image: maintidoc:latest
+    profiles: ["telegram"]             # docker compose --profile telegram up
+    command: ["python", "telegram_bot.py"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      MAINTIDOC_METRICS_ADDR: "0.0.0.0"
+    volumes:
+      - ./data:/app/data
+      - models:/models
+    healthcheck:
+      disable: true
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    restart: unless-stopped
+volumes:
+  models:
